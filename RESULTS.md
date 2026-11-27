@@ -100,6 +100,28 @@ Reference vectors from a Kaggle rerun (`kaggle/refs8b.py`), scored on the laptop
 - Peak height is what separates the references: true gold, a wrong problem's gold and the question alone sit at the same height (ratio 1.10-1.17); fluent non-math text gives peaks 2-5 times lower. So the height tracks "math text" vs "other text", not the correct answer.
 - The whole-curve shape away from the peaks differs for fluent text (Spearman 0.11-0.70), but the positions of the peaks, which carry the paper's thinking-token claim, do not.
 
+## Question-only and fluent-text controls across layers (8B, layers 4-27)
+The same references at the other 7 layers. `kaggle/fluent8b_layers.py` regenerates the 100 traces on Kaggle and scores each layer exactly in float64 against the question text and the five paragraphs (Version 4 of the notebook, 2026-11-28). Analysis: `scripts/fluent_layers.py`, output `results/fluent8b_layers.txt` (per paragraph, with means and the count excluding positions 0-1).
+
+Rerun check: the generated tokens equal the layer sweep's in 100 of 100 problems, and the own curves equal the sweep's at all 7 layers (maximum difference 0.0). So these rows describe the same traces as the layer-sweep table.
+
+| Layer | (a) peaks shared, from the sweep | Question only: Spearman / peaks / height | Fluent x5: Spearman | Fluent x5: peaks shared | Fluent x5: height ratio |
+|---|---|---|---|---|---|
+| 4 | 13 | 0.756 / 7 / 0.79 | 0.791-0.858 | 11-12 | 1.76-2.06 |
+| 8 | 13 | 0.797 / 8 / 0.55 | 0.525-0.816 | 8-11 | 2.06-4.06 |
+| 12 | 14 | 0.893 / 9 / 0.66 | 0.825-0.906 | 10-13 | 1.12-3.19 |
+| 16 | 14 | 0.868 / 11 / 0.59 | 0.759-0.875 | 10-13 | 1.65-2.95 |
+| 20 | 14 | 0.757 / 8 / 0.52 | 0.676-0.803 | 10-14 | 1.51-2.64 |
+| 23 | 14 | 0.830 / 10 / 0.57 | 0.763-0.897 | 10-14 | 1.01-3.00 |
+| 27 | 16 | 0.959 / 13 / 0.92 | 0.945-0.986 | 13-16 | 0.88-3.44 |
+| 31 (section above) | 12 | 0.903 / 12 / 1.17 | 0.112-0.696 | 12 | 2.24-5.17 |
+
+Medians over 100 problems; ranges are over the five paragraphs. Height ratio is the true curve's top-20 mean over the reference's; below 1 means the reference's peaks are higher.
+
+- Peak positions: at every layer, every non-math paragraph shares 8-16 of the true curve's 20 peaks (chance about 0.8), and at every layer its best paragraph comes within 0-2 peaks of another problem's solution (a). Excluding positions 0-1 changes any mean by at most 1.1.
+- Curve shape: away from layer 31, fluent text also reproduces the whole curve (median Spearman 0.53-0.99; 0.94-0.99 at layer 27). Layer 31, the authors' layer, is where fluent text agrees least.
+- Height does not consistently separate math from non-math text. At layers 4-23 the question alone gives higher peaks than the true solution (ratio 0.52-0.79, above 1 in only 4-22 of 100). At layer 27 two paragraphs (river, market) give peaks as high as the true solution (0.88 and 0.91). The layer-31 pattern (math text at the true height, fluent text 2-5 times lower) is specific to that layer.
+
 ## Question-only and fluent-text controls (1.5B, layer 27)
 Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5B on the laptop (`SMOKE=1 N=100 kaggle/refs8b.py`, then `scripts/score_refs.py --layer 27`; output `results/refs15b_L27.txt`, `results/refs15b_L27_skip2.txt`). Gold vectors match the stored 1.5B run (minimum cosine 1.000000) once the same CRLF CSV is used (see Deviations).
 
@@ -120,7 +142,7 @@ Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5
 - So on both models the peak positions are largely shared by any fluent text, and fully shared by any math text; only the height separates math from non-math.
 
 ## Reading
-The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces the same peaks at the same height. The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks the same peak positions (11-12 of 20); what answer-like text adds is peak height, and a wrong problem's answer adds just as much.
+The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces the same peaks at the same height. The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks most of the same peak positions at every layer (8-16 of 20, chance about 0.8). At layer 31 answer-like text adds peak height, and a wrong problem's answer adds just as much. Across layers even that does not hold: the question alone or a non-math paragraph can give peaks as high as the true solution or higher. What the curve reflects is mostly the trace's own hidden states, not information about the answer.
 
 ## Deviations and limits
 - The first run used a 1.5B model at one layer; the 8B run and the 8-layer sweep cover the paper's DeepSeek-R1-Distill-Llama-8B. Other models in the paper were not rerun.

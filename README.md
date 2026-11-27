@@ -2,13 +2,13 @@
 
 The MI-Peaks paper (arXiv 2506.02867, NeurIPS 2025) reports that the mutual information between a reasoning model's hidden states and the correct answer spikes at "thinking tokens". This repo tests whether those peaks need the correct answer at all, by swapping the answer for other references and rescoring with the authors' own estimator (computed exactly in float64).
 
-They do not. On the authors' DeepSeek-R1-Distill-Llama-8B, another problem's solution reproduces the curve at all 8 layers tested (median Spearman 0.85-0.98, 12-16 of 20 peaks shared, same height), the question text alone reproduces it, and five non-math English paragraphs pick 11-12 of the same 20 peak positions (chance about 0.8). Full numbers, checks, prior-work search and limits: [RESULTS.md](RESULTS.md).
+They do not. On the authors' DeepSeek-R1-Distill-Llama-8B, another problem's solution reproduces the curve at all 8 layers tested (median Spearman 0.85-0.98, 12-16 of 20 peaks shared, same height), the question text alone reproduces it, and five non-math English paragraphs pick 8-16 of the same 20 peak positions at every layer (chance about 0.8). Peak height does not consistently separate math from non-math text either. Full numbers, checks, prior-work search and limits: [RESULTS.md](RESULTS.md).
 
 ## Layout
 - `scripts/hsic_exact.py`: the authors' HSIC score computed exactly (Taylor features + Woodbury), validated against direct float64.
 - `scripts/`: generation, scoring and analysis for the 1.5B local runs; `sweep_layers.py` and `score_refs.py` analyse the 8B runs.
-- `kaggle/`: the 8B scripts run on Kaggle (2x T4): `sweep8b.py` (8-layer sweep), `refs8b.py` (question-only and fluent references).
-- `results/`, `scores100_exact/`, `kaggle/run1/scores_exact/`, `kaggle/sweep_run/`: per-problem curves and summary tables behind every number in RESULTS.md.
+- `kaggle/`: the 8B scripts run on Kaggle (2x T4): `sweep8b.py` (8-layer sweep), `refs8b.py` (question-only and fluent references, scored at layer 31 by `scripts/score_refs.py`), `fluent8b_layers.py` (the same references at layers 4-27, analysed by `scripts/fluent_layers.py`).
+- `results/`, `scores100_exact/`, `kaggle/run1/scores_exact/`, `kaggle/sweep_run/`, `kaggle/fluent_run/`: per-problem curves and summary tables behind every number in RESULTS.md.
 
 ## Not in the repo
 Hidden states (`data/`, `kaggle/run1/out/`, about 1.1 GB) and the authors' code checkout (`repo/`, ChnQ/MI-Peaks at bcee82c9). The scripts regenerate the states with greedy decoding; a rerun reproduced the stored gold vectors to cosine 1.000000.
