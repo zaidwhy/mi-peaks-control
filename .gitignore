@@ -1,0 +1,8 @@
+# Hidden states and model-side downloads: large and regenerable by the scripts (see README).
+data/
+repo/
+kaggle/run1/out/
+kaggle/refs_run/
+scores/
+__pycache__/
+*.zip

@@ -1,0 +1,10 @@
+problem 0 4194s
+problem 1 4738s
+problem 2 4694s
+max abs diff 0.11172700930591933 median abs diff 0.03582157393595639
+problem 0 spearman f32 vs exact 0.93 f32 range -0.068 0.443 exact range 0.0 0.435
+problem 1 spearman f32 vs exact 0.893 f32 range -0.046 0.338 exact range 0.001 0.427
+problem 2 spearman f32 vs exact 0.619 f32 range -0.065 0.15 exact range 0.001 0.224
+problem 0 top-20 peaks shared, float32 vs exact: 17 of 20
+problem 1 top-20 peaks shared, float32 vs exact: 19 of 20
+problem 2 top-20 peaks shared, float32 vs exact: 19 of 20

@@ -1,0 +1,7 @@
+problem 0 158s
+problem 1 163s
+problem 2 170s
+max abs diff 0.1117270763611447 median abs diff 0.042584440660687985
+problem 0 spearman f32 vs exact 0.854 f32 range 0.043 0.426 exact range 0.067 0.424
+problem 1 spearman f32 vs exact 0.826 f32 range 0.015 0.338 exact range 0.064 0.427
+problem 2 spearman f32 vs exact 0.573 f32 range -0.05 0.148 exact range 0.002 0.224

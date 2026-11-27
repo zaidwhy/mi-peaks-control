@@ -1,0 +1,2 @@
+scripts/run_all.sh: line 8: 265712 Segmentation fault         $PY -X utf8 scripts/gen.py --n 30 --csv repo/src/data/math_train_12k.csv --out data >> logs/gen30.log 2>&1
+CHAIN_DONE

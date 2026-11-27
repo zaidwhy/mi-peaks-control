@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/339 [00:00<?, ?it/s]Loading weights:   0%|          | 1/339 [00:00<04:10,  1.35it/s]Loading weights:  30%|███       | 102/339 [00:00<00:01, 162.60it/s]Loading weights:  47%|████▋     | 158/339 [00:01<00:01, 93.03it/s] Loading weights:  56%|█████▋    | 191/339 [00:03<00:02, 52.24it/s]Loading weights:  63%|██████▎   | 212/339 [00:03<00:02, 47.32it/s]Loading weights:  67%|██████▋   | 227/339 [00:04<00:02, 48.54it/s]Loading weights:  72%|███████▏  | 244/339 [00:04<00:01, 55.78it/s]Loading weights:  79%|███████▉  | 268/339 [00:04<00:01, 52.72it/s]Loading weights:  83%|████████▎ | 280/339 [00:05<00:01, 41.96it/s]Loading weights:  85%|████████▍ | 288/339 [00:05<00:01, 42.14it/s]Loading weights:  87%|████████▋ | 295/339 [00:05<00:01, 38.46it/s]Loading weights:  93%|█████████▎| 316/339 [00:05<00:00, 53.35it/s]Loading weights:  97%|█████████▋| 328/339 [00:06<00:00, 44.81it/s]Loading weights: 100%|██████████| 339/339 [00:06<00:00, 53.50it/s]
+n layers 28 device cpu float32
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:
+paused: only 7.3 GB free on C:

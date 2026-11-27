@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\Asus\projects\oss-hunt-2026-11\round13\mi-peaks\scripts\score.py", line 28, in <module>
+    D = {i: np.load(f"{a.data}/p{i:03d}.npz") for i in range(a.n)}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\projects\shared-fictions\.venv\Lib\site-packages\numpy\lib\_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/p020.npz'
