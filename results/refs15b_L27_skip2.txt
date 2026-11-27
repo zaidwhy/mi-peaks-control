@@ -1,0 +1,10 @@
+1.5B L27 top-20 peaks shared, mean over 100 (all positions; excluding 0-1). chance about 0.8
+a100 11.0 11.1
+b 0.6 0.6
+c 1.4 1.4
+problem 11.2 11.3
+fluent0 9.5 9.3
+fluent1 6.2 5.8
+fluent2 6.8 6.4
+fluent3 8.7 8.4
+fluent4 7.0 6.6

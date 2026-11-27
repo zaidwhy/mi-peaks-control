@@ -14,8 +14,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--refs", required=True); ap.add_argument("--data", required=True)
 ap.add_argument("--exact", required=True, help="run1 exact scores (own, a100, b, c)")
 ap.add_argument("--out", required=True); ap.add_argument("--n", type=int, default=100)
+ap.add_argument("--layer", type=int, default=31, help="layer of the saved states in --data (31 for 8B run1, 27 for the 1.5B run)")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-K, L = 20, 31
+K, L = 20, a.layer
 R = np.load(a.refs)
 
 cosines = []

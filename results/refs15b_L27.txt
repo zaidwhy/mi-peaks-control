@@ -1,0 +1,11 @@
+layer 27, 100 problems, medians | reference | Spearman with true curve (above 0.5) | peaks shared of 20 | height ratio (above 1)
+a100 | 0.893 (93) | 12 | 1.01 (56)
+b | 0.263 (19) | 0 | 1.30 (97)
+c | 0.144 (7) | 0 | 138.27 (100)
+problem | 0.873 (96) | 12 | 1.09 (80)
+fluent0 | 0.593 (72) | 10 | 1.32 (99)
+fluent1 | 0.281 (21) | 5 | 2.38 (100)
+fluent2 | 0.459 (43) | 6 | 1.60 (100)
+fluent3 | 0.493 (49) | 9 | 1.85 (100)
+fluent4 | 0.485 (45) | 6 | 1.95 (100)
+fluent token counts [155, 136, 137, 139, 136]; gold solution tokens median 140

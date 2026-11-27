@@ -100,6 +100,25 @@ Reference vectors from a Kaggle rerun (`kaggle/refs8b.py`), scored on the laptop
 - Peak height is what separates the references: true gold, a wrong problem's gold and the question alone sit at the same height (ratio 1.10-1.17); fluent non-math text gives peaks 2-5 times lower. So the height tracks "math text" vs "other text", not the correct answer.
 - The whole-curve shape away from the peaks differs for fluent text (Spearman 0.11-0.70), but the positions of the peaks, which carry the paper's thinking-token claim, do not.
 
+## Question-only and fluent-text controls (1.5B, layer 27)
+Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5B on the laptop (`SMOKE=1 N=100 kaggle/refs8b.py`, then `scripts/score_refs.py --layer 27`; output `results/refs15b_L27.txt`, `results/refs15b_L27_skip2.txt`). Gold vectors match the stored 1.5B run (minimum cosine 1.000000) once the same CRLF CSV is used (see Deviations).
+
+| Reference | Spearman with true curve (above 0.5) | Peaks shared of 20 (mean; excluding positions 0-1) | Height ratio (above 1) |
+|---|---|---|---|
+| Another problem's gold (a) | 0.893 (93) | 12 (11.0; 11.1) | 1.01 (56) |
+| Question only | 0.873 (96) | 12 (11.2; 11.3) | 1.09 (80) |
+| Fluent: river | 0.593 (72) | 10 (9.5; 9.3) | 1.32 (99) |
+| Fluent: recipe | 0.281 (21) | 5 (6.2; 5.8) | 2.38 (100) |
+| Fluent: story | 0.459 (43) | 6 (6.8; 6.4) | 1.60 (100) |
+| Fluent: instructions | 0.493 (49) | 9 (8.7; 8.4) | 1.85 (100) |
+| Fluent: market | 0.485 (45) | 6 (7.0; 6.6) | 1.95 (100) |
+| Nonsense string (b) | 0.263 (19) | 0 (0.6; 0.6) | 1.30 (97) |
+| Gaussian (c) | 0.144 (7) | 0 (1.4; 1.4) | 138 (100) |
+
+- The question alone again matches a solution (0.873, 12 of 20 peaks, height 1.09).
+- Fluent text keeps fewer peaks on the smaller model (6-9.5 of 20 against 11-12 on 8B), still 7-12 times chance (about 0.8), with peaks 1.3-2.4 times lower.
+- So on both models the peak positions are largely shared by any fluent text, and fully shared by any math text; only the height separates math from non-math.
+
 ## Reading
 The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces the same peaks at the same height. The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks the same peak positions (11-12 of 20); what answer-like text adds is peak height, and a wrong problem's answer adds just as much.
 
@@ -107,6 +126,10 @@ The result holds on the authors' own 8B model at every one of 8 layers, scored e
 - The first run used a 1.5B model at one layer; the 8B run and the 8-layer sweep cover the paper's DeepSeek-R1-Distill-Llama-8B. Other models in the paper were not rerun.
 - CPU float32 instead of GPU bf16, and transformers 5.3.0 instead of 4.46.1.
 - Generation stops at 512 tokens, as in the authors' `generate_activation.py`, so most traces are truncated before the answer; this matches their setup and is not a deviation.
+- Line endings (found 2026-11-28): the 1.5B runs read the authors' CSV from a Windows git checkout (`repo/`), which converted line endings to CRLF. Of the first 100 rows, 50 gold solutions and 20 problem statements contain `
+
+` where the original has `
+`, so those 1.5B prompts and gold vectors differ slightly from the authors' data (1-2 tokens; gold-vector cosine with the LF version down to 0.95). All 8B runs (run1, the sweep, the question-only and fluent references) downloaded the original LF file from GitHub at commit bcee82c9 and are not affected. The 1.5B question-only and fluent references use the same CRLF file as the 1.5B states, so they are consistent with that run.
 - The authors load the model without a dtype (float32 by default); the 8B rerun on Kaggle (`kaggle/run8b.py`) uses fp16 because two T4s hold 30 GB.
 - 100 training-set problems, greedy decoding, one prompt format.
 - The 30-problem pilot step crashed (segfault in `gen.py`, `logs/chain.log`); the 100-problem run covers the same 30 problems and supersedes it. `results/pilot30.txt` is that failed step's traceback, not a result.

@@ -6,3 +6,4 @@ kaggle/refs_run/
 scores/
 __pycache__/
 *.zip
+kaggle/refs15b_run/*.csv

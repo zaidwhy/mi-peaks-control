@@ -1,0 +1,112 @@
+rerun gold vs run1 gold, layer 27: min cosine 1.000000
+s000 14s
+s001 33s
+s002 10s
+s003 11s
+s004 10s
+s005 10s
+s006 18s
+s007 12s
+s008 12s
+s009 11s
+s010 22s
+s011 13s
+s012 12s
+s013 10s
+s014 10s
+s015 43s
+s016 16s
+s017 12s
+s018 31s
+s019 15s
+s020 17s
+s021 9s
+s022 18s
+s023 28s
+s024 16s
+s025 16s
+s026 29s
+s027 33s
+s028 8s
+s029 10s
+s030 12s
+s031 9s
+s032 9s
+s033 22s
+s034 13s
+s035 16s
+s036 8s
+s037 16s
+s038 12s
+s039 17s
+s040 12s
+s041 13s
+s042 14s
+s043 8s
+s044 11s
+s045 10s
+s046 17s
+s047 10s
+s048 9s
+s049 12s
+s050 11s
+s051 19s
+s052 8s
+s053 19s
+s054 10s
+s055 9s
+s056 10s
+s057 18s
+s058 14s
+s059 14s
+s060 12s
+s061 19s
+s062 16s
+s063 9s
+s064 8s
+s065 11s
+s066 9s
+s067 14s
+s068 12s
+s069 8s
+s070 9s
+s071 8s
+s072 11s
+s073 10s
+s074 13s
+s075 9s
+s076 9s
+s077 19s
+s078 9s
+s079 8s
+s080 13s
+s081 10s
+s082 12s
+s083 16s
+s084 10s
+s085 8s
+s086 10s
+s087 16s
+s088 11s
+s089 10s
+s090 23s
+s091 26s
+s092 7s
+s093 12s
+s094 8s
+s095 10s
+s096 29s
+s097 8s
+s098 18s
+s099 10s
+layer 27, 100 problems, medians | reference | Spearman with true curve (above 0.5) | peaks shared of 20 | height ratio (above 1)
+a100 | 0.893 (93) | 12 | 1.01 (56)
+b | 0.263 (19) | 0 | 1.30 (97)
+c | 0.144 (7) | 0 | 138.27 (100)
+problem | 0.873 (96) | 12 | 1.09 (80)
+fluent0 | 0.593 (72) | 10 | 1.32 (99)
+fluent1 | 0.281 (21) | 5 | 2.38 (100)
+fluent2 | 0.459 (43) | 6 | 1.60 (100)
+fluent3 | 0.493 (49) | 9 | 1.85 (100)
+fluent4 | 0.485 (45) | 6 | 1.95 (100)
+fluent token counts [155, 136, 137, 139, 136]; gold solution tokens median 140

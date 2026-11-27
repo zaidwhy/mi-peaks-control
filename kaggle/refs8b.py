@@ -5,7 +5,7 @@
 #   fluent  (5, d)    five original non-math paragraphs
 # Step 2 (laptop) scores these against the saved layer-31 states of run1: scripts/score_refs.py.
 # Kaggle: Accelerator "GPU T4 x2", Internet on. About 10 minutes, most of it the model download.
-# Local smoke test: SMOKE=1 python kaggle/refs8b.py (1.5B model, 3 problems, layers 4 and 27).
+# Local 1.5B mode: SMOKE=1 [N=100] OUTDIR=<dir> python kaggle/refs8b.py (layers 4 and 27; default 3 problems).
 import os, time, urllib.request
 import numpy as np, pandas as pd, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -13,7 +13,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 SMOKE = os.environ.get("SMOKE") == "1"
 MODEL = "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B" if SMOKE else "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
 LAYERS = [4, 27] if SMOKE else [4, 8, 12, 16, 20, 23, 27, 31]
-N = 3 if SMOKE else 100
+N = int(os.environ.get("N", "3")) if SMOKE else 100
 W = os.environ.get("OUTDIR", "/kaggle/working"); os.makedirs(W, exist_ok=True)
 CSV = f"{W}/math_train_12k.csv"
 if not os.path.exists(CSV):
