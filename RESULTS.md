@@ -119,7 +119,7 @@ Rerun check: the generated tokens equal the layer sweep's in 100 of 100 problems
 Medians over 100 problems; ranges are over the five paragraphs. Height ratio is the true curve's top-20 mean over the reference's; below 1 means the reference's peaks are higher.
 
 - Peak positions: at every layer, every non-math paragraph shares 8-16 of the true curve's 20 peaks (chance about 0.8), and at every layer its best paragraph comes within 0-2 peaks of another problem's solution (a). Excluding positions 0-1 changes any mean by at most 1.1.
-- Curve shape: away from layer 31, fluent text also reproduces the whole curve (median Spearman 0.53-0.99; 0.94-0.99 at layer 27). Layer 31, the authors' layer, is where fluent text agrees least.
+- Curve shape: away from layer 31, fluent text also reproduces the whole curve (median Spearman 0.52-0.99; 0.95-0.99 at layer 27). Layer 31, the authors' layer, is where fluent text agrees least.
 - Height tracks the kind of text, not the answer. At layers 4, 8, 16, 20 and 31 all five paragraphs give lower peaks than the true solution (ratio 1.5-5.2, against 1.02-1.24 for another problem's solution). At layers 12 and 23 one or two paragraphs come close (1.01-1.12), and at layer 27 two paragraphs (river, market) give peaks as high as the true solution (0.88 and 0.91). The question alone, which contains no solution, gives higher peaks than the true solution at layers 4-23 (ratio 0.52-0.79, above 1 in only 4-22 of 100). (Corrected 2026-11-28: an earlier version said the height gap was specific to layer 31; an independent check showed it holds at most layers.)
 
 ## Question-only and fluent-text controls (1.5B, layer 27)
