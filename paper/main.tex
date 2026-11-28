@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+\title{The Information Peaks Do Not Need the Answer:\\A Reference-Swap Control for MI Peaks in Reasoning Models}
+\author{Zaid Ali Syed\\MGM University}
+\date{Draft, 28 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\citet{qian2025mipeaks} report that the mutual information (MI) between a reasoning model's hidden state at each generated token and the representation of the gold solution rises sharply at a few tokens, and that these peaks fall on ``thinking tokens'' such as \emph{So}, \emph{Hmm} and \emph{Therefore}. The reading offered is that these tokens carry information about the correct answer. We test that reading with the control the original work does not run: keep the reasoning trace fixed and swap the reference. On the authors' own model, DeepSeek-R1-Distill-Llama-8B, with their estimator scored exactly in float64, the gold solution of a \emph{different} problem reproduces the MI curve at every one of eight layers (median Spearman 0.85--0.98, 12--16 of the top 20 peaks shared, the same peak height). The problem statement alone reproduces it, and five English paragraphs with no mathematics in them share 8--16 of the 20 peak positions at every layer, where chance is about 0.8. Peak height separates mathematical from non-mathematical references only at the authors' chosen layer. We also find that the authors' float32 estimator is numerically unstable at hidden size 4096. The MI peaks are real and reproducible, but they are a property of the trace's own hidden states, not evidence of answer information.
+\end{abstract}
+
+\section{Introduction}
+\citet{qian2025mipeaks} track how much information a reasoning model's internal state holds about the correct answer as it generates. For each generated token $t$ they take the hidden state $h_t$ at a fixed layer and the hidden state $g$ of the last token of the gold solution, and estimate $\mathrm{MI}(h_t; g)$ with a kernel dependence measure. The resulting curve is mostly flat with sharp peaks, and the peak tokens are dominated by words that mark reflection or transition. The paper reads this as the model gaining information about the answer at those moments, and builds methods on the thinking tokens it identifies.
+
+That reading predicts something testable: the peaks should depend on the reference being the \emph{correct} answer. If a wrong reference gives the same peaks, the curve is measuring something else. The paper's controls compare reasoning and base models and suppress thinking tokens against random tokens; neither changes the reference. A NeurIPS reviewer raised the concern that the signal may come from artifacts and asked for a more controlled experiment; the rebuttal answered with token-frequency tables (OpenReview forum E1FrjgaG1J). We found no public reference-swap control in the paper, the repository issues, or the citing work we checked.
+
+We run that control. Our contributions:
+\begin{itemize}
+\item A reference-swap control on the authors' model, data, prompt and estimator: wrong-problem gold, question-only text, non-mathematical paragraphs, a nonsense string and a Gaussian vector, at eight layers.
+\item An exact float64 evaluation of the authors' estimator, and a measurement of how far their float32 implementation drifts at hidden size 4096.
+\item Released code, per-problem curves and a rerun check that ties every number to stored outputs.
+\end{itemize}
+
+\section{Setup}
+\paragraph{Traces.} DeepSeek-R1-Distill-Llama-8B \citep{deepseek2025r1}, the first 100 problems of the authors' \texttt{math\_train\_12k.csv} (commit \texttt{bcee82c9}), their prompt, greedy decoding, 512 new tokens as in their \texttt{generate\_activation.py}. Most traces reach the cap; six stop early. Hidden states are taken at layers 4, 8, 12, 16, 20, 23, 27 and 31 (31 is the authors' layer). The forward pass runs in fp16 on two T4 GPUs.
+
+\paragraph{Score.} The authors' \texttt{estimate\_mi\_hsic}: a normalised HSIC \citep{gretton2005hsic} with a Gaussian kernel ($\sigma = 50$, regulariser $10^{-5}$) that treats the $d = 4096$ coordinates of each vector as $d$ scalar samples. The reference vector is the last-token hidden state of the reference text at the same layer, as in the authors' code.
+
+\paragraph{References.} For each problem the true curve uses its own gold solution. Each control replaces only the reference:
+(a) the gold solution of another problem (a fixed derangement);
+(b) a nonsense string;
+(c) a Gaussian vector matched to the gold vector's mean and standard deviation;
+(d) the problem statement with no solution;
+(e) five original English paragraphs with no numbers or mathematics (a river, a soup recipe, a short story, appliance instructions, a market scene), 136--155 tokens long against a median gold solution of 136.
+
+\paragraph{Metrics.} Per problem: Spearman correlation between the control curve and the true curve; the number of shared tokens among the top 20 of each (the authors' peak rule; about 0.8 shared by chance); and the height ratio, the mean of the true curve's top 20 over the control's. We report medians over the 100 problems.
+
+\paragraph{Exact scoring.} The estimator inverts a $d \times d$ matrix per token. We compute the same quantity exactly in float64 with a Taylor feature map of the Gaussian kernel and the Woodbury identity, which matches direct float64 computation to six decimals. All 8B numbers below use this exact score.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Reference & Spearman (above 0.5) & Peaks shared of 20 & Height ratio \\
+\midrule
+(a) another problem's gold & 0.937 (100) & 12 & 1.10 \\
+(d) question only & 0.903 (94) & 12 & 1.17 \\
+(e) river & 0.696 (76) & 12 & 2.28 \\
+(e) recipe & 0.112 (7) & 12 & 5.17 \\
+(e) story & 0.186 (5) & 12 & 3.95 \\
+(e) instructions & 0.364 (15) & 12 & 2.71 \\
+(e) market & 0.511 (52) & 12 & 2.24 \\
+(b) nonsense string & 0.779 (97) & 0 & 3.62 \\
+(c) Gaussian & 0.181 (6) & 0 & $\approx 195$ \\
+\bottomrule
+\end{tabular}
+\caption{Layer 31 (the authors' layer), 100 problems, medians. ``Above 0.5'' counts problems with Spearman above 0.5.}
+\label{tab:l31}
+\end{table}
+
+\paragraph{A wrong answer gives the same peaks.} At layer 31 (Table~\ref{tab:l31}) another problem's gold solution reproduces the true curve in all 100 problems (median Spearman 0.937), shares 12 of the 20 peaks, and gives peaks of the same height (ratio 1.10). The aggregated thinking-token list is nearly unchanged: 17 of the 20 most frequent peak tokens are the same. Table~\ref{tab:layers} shows the same at every layer: median Spearman 0.85--0.98, above 0.5 in 97--100 of 100 problems, 12--16 peaks shared, height ratio 1.02--1.24. Layer 23, the layer the authors' representation-recycling script uses (\texttt{run\_RR.sh}), behaves like the rest.
+
+\paragraph{The question alone is enough.} The problem statement with no solution reproduces the curve at every layer (Spearman 0.76--0.96, 7--13 peaks shared). At layers 4--23 it gives \emph{higher} peaks than the true solution (height ratio 0.52--0.79).
+
+\paragraph{Text with no mathematics shares the peak positions.} The five non-mathematical paragraphs share 8--16 of the 20 peak positions at every layer, ten to twenty times chance. Away from layer 31 they also reproduce the whole curve (Spearman 0.53--0.99, and 0.94--0.99 at layer 27). At layer 31 the whole-curve agreement drops (0.11--0.70) and their peaks are 2--5 times lower, but the positions are still shared. At layer 27 two of the paragraphs give peaks as high as the true solution (ratio 0.88 and 0.91). So peak height separates mathematical from non-mathematical references at the authors' layer, but not in general.
+
+\paragraph{The estimator alone does not explain it.} The Gaussian reference stays near zero agreement at every layer (Spearman $-0.03$ to $0.18$, median 0--0.5 shared peaks), so the shared curve comes from structure shared by real hidden states. Its correlation with the hidden-state L2 norm changes sign across layers ($-0.27$ to $0.62$), so it is not simply the norm.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{(a) wrong gold} & \multicolumn{1}{c}{(d) question} & \multicolumn{2}{c}{(e) five paragraphs} & (c) Gaussian \\
+Layer & Spearman & peaks & peaks & Spearman & peaks & Spearman \\
+\midrule
+4 & 0.889 & 13 & 7 & 0.79--0.86 & 11--12 & $-0.030$ \\
+8 & 0.880 & 13 & 8 & 0.53--0.82 & 8--11 & $-0.006$ \\
+12 & 0.934 & 14 & 9 & 0.83--0.91 & 10--13 & $-0.015$ \\
+16 & 0.921 & 14 & 11 & 0.76--0.88 & 10--13 & $-0.001$ \\
+20 & 0.850 & 14 & 8 & 0.68--0.80 & 10--14 & 0.009 \\
+23 & 0.914 & 14 & 10 & 0.76--0.90 & 10--14 & 0.011 \\
+27 & 0.982 & 16 & 13 & 0.95--0.99 & 13--16 & 0.099 \\
+31 & 0.937 & 12 & 12 & 0.11--0.70 & 12 & 0.181 \\
+\bottomrule
+\end{tabular}
+\caption{All eight layers, 100 problems, medians; ranges are over the five paragraphs. Peaks are shared tokens among the top 20 of each curve (chance about 0.8).}
+\label{tab:layers}
+\end{table}
+
+\paragraph{Smaller model.} On DeepSeek-R1-Distill-Qwen-1.5B at layer 27 the picture is the same: wrong-problem gold gives Spearman 0.893, 12 of 20 peaks and height ratio 1.01; the question alone 0.873 and 12 peaks; the paragraphs share 6.2--9.5 of the 20 peaks on average, fewer than at 8B but still eight to twelve times chance.
+
+\paragraph{Why this happens.} Gold solutions of different problems have similar last-token states (mean cosine 0.71 at 8B, 0.84 at 1.5B), and the estimator compares the \emph{distribution of coordinates} of two vectors rather than their alignment. A curve over $h_t$ is then shaped mainly by how $h_t$ itself changes along the trace, and any reference with roughly the right coordinate statistics picks out the same tokens.
+
+\section{Float32 instability at $d = 4096$}
+On one 8B token the authors' float32 code gave 0.320 on CPU and a float32 GPU port gave 1.041. Against the exact score, over full 512-token curves on three problems, float32 has a median absolute error of 0.036 on a 0--0.44 range, produces negative values where the exact value is positive, and correlates 0.62--0.93 with the exact curve. It keeps 17--19 of the 20 peak positions, so peak positions survive while curve values carry an error near a tenth of their range. At the 1.5B model's $d = 1536$, float32 agrees with exact (Spearman 1.000). Our conclusions use exact scores and do not depend on this.
+
+\section{Checks}
+Every number in the eight-layer sweep is recomputed by a second route (hand-written ranks and a separate overlap computation) with zero difference. The eight-layer run reproduces the earlier layer-31 run to $7.6 \times 10^{-13}$. The run that scores references at layers 4--27 regenerates the traces independently; its generated tokens equal the layer sweep's in 100 of 100 problems and its true curves are identical. Reference vectors from a separate run match the stored gold vectors at cosine 1.000000.
+
+\section{Limitations}
+One dataset (100 training problems), greedy decoding, one prompt format, and two models from the same family. Traces are capped at 512 tokens as in the authors' code, so most stop before the final answer. The 8B forward pass is fp16 rather than float32, and we use transformers 5.3 rather than 4.46. The 1.5B runs read a copy of the data whose line endings had been converted to CRLF, which changes one or two tokens in some prompts; all 8B runs use the original file. We test the measurement behind the thinking-token claim, not the downstream methods built on it, which may work for other reasons.
+
+\section{Conclusion}
+The MI peaks reproduce on the authors' model, layer and estimator. They also appear, at the same positions, when the reference is a wrong problem's answer, the question alone, or a paragraph about a river. The per-token HSIC curve in this setup describes the reasoning trace's own hidden states; it does not show that thinking tokens carry information about the answer. A claim of that kind needs a reference-swap control like this one.
+
+\paragraph{Code and data.} Code, per-problem curves and the full results log: \url{https://github.com/zaidwhy/mi-peaks-control} (to be made public).
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{3}
+\bibitem[DeepSeek-AI(2025)]{deepseek2025r1}
+DeepSeek-AI. 2025.
+\newblock DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement learning.
+\newblock \emph{arXiv:2501.12948}.
+
+\bibitem[Gretton et~al.(2005)]{gretton2005hsic}
+Arthur Gretton, Olivier Bousquet, Alex Smola, and Bernhard Sch\"olkopf. 2005.
+\newblock Measuring statistical dependence with Hilbert-Schmidt norms.
+\newblock In \emph{Algorithmic Learning Theory (ALT)}.
+
+\bibitem[Qian et~al.(2025)]{qian2025mipeaks}
+Chen Qian, Dongrui Liu, Haochen Wen, Zhen Bai, Yong Liu, and Jing Shao. 2025.
+\newblock Demystifying reasoning dynamics with mutual information: Thinking tokens are information peaks in LLM reasoning.
+\newblock \emph{arXiv:2506.02867}.
+\end{thebibliography}
+
+\end{document}
