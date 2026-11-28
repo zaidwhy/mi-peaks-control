@@ -1,0 +1,3 @@
+token 0: direct float64 0.37868744  exact 0.37868744  difference 1.4e-11
+token 100: direct float64 0.07848347  exact 0.07848347  difference 2.2e-11
+token 300: direct float64 0.20810208  exact 0.20810208  difference 2.6e-13
