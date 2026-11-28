@@ -108,7 +108,7 @@ Rerun check: the generated tokens equal the layer sweep's in 100 of 100 problems
 | Layer | (a) peaks shared, from the sweep | Question only: Spearman / peaks / height | Fluent x5: Spearman | Fluent x5: peaks shared | Fluent x5: height ratio |
 |---|---|---|---|---|---|
 | 4 | 13 | 0.756 / 7 / 0.79 | 0.791-0.858 | 11-12 | 1.76-2.06 |
-| 8 | 13 | 0.797 / 8 / 0.55 | 0.525-0.816 | 8-11 | 2.06-4.06 |
+| 8 | 13 | 0.797 / 7.5 / 0.55 | 0.525-0.816 | 8-11 | 2.06-4.06 |
 | 12 | 14 | 0.893 / 9 / 0.66 | 0.825-0.906 | 10-13 | 1.12-3.19 |
 | 16 | 14 | 0.868 / 11 / 0.59 | 0.759-0.875 | 10-13 | 1.65-2.95 |
 | 20 | 14 | 0.757 / 8 / 0.52 | 0.676-0.803 | 10-14 | 1.51-2.64 |
@@ -120,7 +120,7 @@ Medians over 100 problems; ranges are over the five paragraphs. Height ratio is 
 
 - Peak positions: at every layer, every non-math paragraph shares 8-16 of the true curve's 20 peaks (chance about 0.8), and at every layer its best paragraph comes within 0-2 peaks of another problem's solution (a). Excluding positions 0-1 changes any mean by at most 1.1.
 - Curve shape: away from layer 31, fluent text also reproduces the whole curve (median Spearman 0.52-0.99; 0.95-0.99 at layer 27). Layer 31, the authors' layer, is where fluent text agrees least.
-- Height tracks the kind of text, not the answer. At layers 4, 8, 16, 20 and 31 all five paragraphs give lower peaks than the true solution (ratio 1.5-5.2, against 1.02-1.24 for another problem's solution). At layers 12 and 23 one or two paragraphs come close (1.01-1.12), and at layer 27 two paragraphs (river, market) give peaks as high as the true solution (0.88 and 0.91). The question alone, which contains no solution, gives higher peaks than the true solution at layers 4-23 (ratio 0.52-0.79, above 1 in only 4-22 of 100). (Corrected 2026-11-28: an earlier version said the height gap was specific to layer 31; an independent check showed it holds at most layers.)
+- Height tracks the kind of text, not the answer. At layers 4, 8, 16, 20 and 31 all five paragraphs give lower peaks than the true solution (ratio 1.5-5.2, against 1.02-1.24 for another problem's solution). At layers 12 and 23 one or two paragraphs come close (1.01-1.12), and at layer 27 two paragraphs (river, market) give peaks as high as the true solution (0.88 and 0.91). The question alone, which contains no solution, gives higher peaks than the true solution at layers 4-27 (ratio 0.52-0.79 at layers 4-23, above 1 in only 4-22 of 100; 0.92 at layer 27, above 1 in 44 of 100). (Corrected 2026-11-28: an earlier version said the height gap was specific to layer 31; an independent check showed it holds at most layers.)
 
 ## Question-only and fluent-text controls (1.5B, layer 27)
 Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5B on the laptop (`SMOKE=1 N=100 kaggle/refs8b.py`, then `scripts/score_refs.py --layer 27`; output `results/refs15b_L27.txt`, `results/refs15b_L27_skip2.txt`). Gold vectors match the stored 1.5B run (minimum cosine 1.000000) once the same CRLF CSV is used (see Deviations).
@@ -131,18 +131,18 @@ Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5
 | Question only | 0.873 (96) | 12 (11.2; 11.3) | 1.09 (80) |
 | Fluent: river | 0.593 (72) | 10 (9.5; 9.3) | 1.32 (99) |
 | Fluent: recipe | 0.281 (21) | 5 (6.2; 5.8) | 2.38 (100) |
-| Fluent: story | 0.459 (43) | 6 (6.8; 6.4) | 1.60 (100) |
+| Fluent: story | 0.459 (43) | 5.5 (6.8; 6.4) | 1.60 (100) |
 | Fluent: instructions | 0.493 (49) | 9 (8.7; 8.4) | 1.85 (100) |
 | Fluent: market | 0.485 (45) | 6 (7.0; 6.6) | 1.95 (100) |
 | Nonsense string (b) | 0.263 (19) | 0 (0.6; 0.6) | 1.30 (97) |
 | Gaussian (c) | 0.144 (7) | 0 (1.4; 1.4) | 138 (100) |
 
 - The question alone again matches a solution (0.873, 12 of 20 peaks, height 1.09).
-- Fluent text keeps fewer peaks on the smaller model (6-9.5 of 20 against 11-12 on 8B), still 7-12 times chance (about 0.8), with peaks 1.3-2.4 times lower.
-- So on both models the peak positions are largely shared by any fluent text, and fully shared by any math text; only the height separates math from non-math.
+- Fluent text keeps fewer peaks on the smaller model (6-9.5 of 20 against 11-12 on 8B), still about 8-12 times chance (about 0.8), with peaks 1.3-2.4 times lower.
+- So on both models the peak positions are largely shared by any fluent text, and shared by any math text about as much as by another problem's solution (12 of 20); height mostly separates math from non-math text, but not the answer.
 
 ## Reading
-The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces the same peaks at the same height. The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks most of the same peak positions at every layer (8-16 of 20, chance about 0.8). Mathematical text gives higher peaks than non-mathematical text at most layers, and a wrong problem's answer gives them just as high as the right one; the question alone, with no solution, gives higher peaks than the true solution at layers 4-23. What the curve reflects is mostly the trace's own hidden states, not information about the answer.
+The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces 12 of the 20 peaks at a similar height (ratio 1.10, IQR 0.77-1.27). The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks most of the same peak positions at every layer (8-16 of 20, chance about 0.8). Mathematical text gives higher peaks than non-mathematical text at most layers, and a wrong problem's answer gives them just as high as the right one; the question alone, with no solution, gives higher peaks than the true solution at layers 4-27. What the curve reflects is mostly the trace's own hidden states, not information about the answer.
 
 ## Deviations and limits
 - The first run used a 1.5B model at one layer; the 8B run and the 8-layer sweep cover the paper's DeepSeek-R1-Distill-Llama-8B. Other models in the paper were not rerun.
