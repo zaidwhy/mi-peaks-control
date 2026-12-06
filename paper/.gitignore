@@ -2,3 +2,7 @@ main.aux
 main.log
 main.out
 build.log
+tmlr/main_tmlr.aux
+tmlr/main_tmlr.log
+tmlr/main_tmlr.out
+tmlr/build.log

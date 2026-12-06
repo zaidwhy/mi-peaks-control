@@ -8,6 +8,7 @@ They do not. On the authors' DeepSeek-R1-Distill-Llama-8B, another problem's sol
 - `scripts/hsic_exact.py`: the authors' HSIC score computed exactly (Taylor features + Woodbury), validated against direct float64.
 - `scripts/`: generation, scoring and analysis for the 1.5B local runs; `sweep_layers.py` and `score_refs.py` analyse the 8B runs.
 - `kaggle/`: the 8B scripts run on Kaggle (2x T4): `sweep8b.py` (8-layer sweep), `refs8b.py` (question-only and fluent references, scored at layer 31 by `scripts/score_refs.py`), `fluent8b_layers.py` (the same references at layers 4-27, analysed by `scripts/fluent_layers.py`).
+- `paper/`: `main.tex` (plain draft) and `tmlr/main_tmlr.tex` (anonymous TMLR version) share `body.tex`, `refs.tex` and `numbers.tex`. Every number in the paper is a macro in `numbers.tex`, written by `scripts/paper_numbers.py` from the per-problem curves (it also reads the local-only `data/`, `kaggle/run1/out/` and `kaggle/refs_run/`). Rerun it after any analysis change, then `pdflatex` twice in `paper/` and `paper/tmlr/`.
 - `results/`, `scores100_exact/`, `kaggle/run1/scores_exact/`, `kaggle/sweep_run/`, `kaggle/fluent_run/`: per-problem curves and summary tables behind every number in RESULTS.md.
 
 ## Not in the repo
