@@ -8,3 +8,9 @@ tmlr/main_tmlr.out
 tmlr/build.log
 tmlr/*.bbl
 tmlr/*.blg
+acl/*.aux
+acl/*.log
+acl/*.out
+acl/*.bbl
+acl/*.blg
+acl/build.log

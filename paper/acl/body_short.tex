@@ -1,0 +1,96 @@
+% Condensed text for the ACL short version (main_acl.tex), written from ../body.tex.
+% Same claims and qualifiers as body.tex (including the 2026-12-07 softenings in ../VERIFY-2026-12-07.md);
+% every number is a macro from ../numbers.tex (scripts/paper_numbers.py).
+\begin{abstract}
+\citet{qian2025mipeaks} report that the mutual information (MI) between a reasoning model's hidden state at each generated token and the representation of the gold solution rises sharply at a few tokens, and that these peaks fall on ``thinking tokens'' such as \emph{So}, \emph{Hmm} and \emph{Therefore}, read as tokens that carry information about the correct answer. We test that reading with the control the original work does not run: keep the reasoning trace fixed and swap the reference. On the authors' own model, DeepSeek-R1-Distill-Llama-8B, with their estimator scored exactly in float64, the gold solution of a \emph{different} problem reproduces the MI curve at every one of \nNLayersWord{} layers (median Spearman \nWrongSpMin--\nWrongSpMax, \nWrongPkMin--\nWrongPkMax{} of the top 20 peaks shared, median peak-height ratio \nWrongHtMin--\nWrongHtMax). The problem statement alone largely reproduces it (weakest at layers 4 and 8, where it shares \nLFourQuestionPk{} and \nLEightQuestionPk{} of the 20 peaks), and five English paragraphs with no mathematics in them share \nParaPkMin--\nParaPkMax{} of the 20 peak positions at every layer, where chance is about \nChanceOverlap. Peak height does not track the answer either: non-mathematical text gives lower peaks at most layers, but the question alone, which contains no solution, gives higher median peaks than the true solution at \nQHigherLayersWord{} of the \nNLayersWord{} layers (at layer 27 only narrowly: higher in \nLTwentySevenQuestionHtLowN{} of \nNProblems{} problems). We also find, on \nNFThirtyTwoProblemsWord{} full curves, that the authors' float32 estimator is numerically unstable at hidden size \nHidden. The MI peaks are real and reproducible, but they are a property of the trace's own hidden states, not evidence of answer information.
+\end{abstract}
+
+\section{Introduction}
+\citet{qian2025mipeaks} take, for each generated token $t$, the hidden state $h_t$ at a fixed layer and the hidden state $g$ of the last token of the gold solution, and estimate $\mathrm{MI}(h_t; g)$ with a kernel dependence measure. The curve is mostly flat with sharp peaks, dominated by words that mark reflection or transition. The paper reads this as the model gaining information about the answer at those moments, and builds methods on the thinking tokens it identifies.
+
+That reading predicts that the peaks depend on the reference being the \emph{correct} answer. The paper's controls compare reasoning and base models and suppress thinking tokens against random tokens; neither changes the reference. A NeurIPS reviewer asked for a more controlled experiment; the rebuttal answered with token-frequency tables (OpenReview forum E1FrjgaG1J). We found no public reference-swap control in the paper, the repository issues, or the citing work we checked. We run that control on the authors' model, data, prompt and estimator at \nNLayersWord{} layers; evaluate their estimator exactly in float64 and measure how far their float32 implementation drifts; and release code, per-problem curves and a rerun check that ties every number to stored outputs.
+
+\section{Setup}
+\paragraph{Traces.} DeepSeek-R1-Distill-Llama-8B \citep{deepseek2025r1}, the first \nNProblems{} problems of the authors' \texttt{math\_train\_12k.csv} (commit \texttt{bcee82c9}), their prompt, greedy decoding, \nMaxNewTokens{} new tokens as in their code; \nNEarlyStopWord{} traces stop early. Hidden states are taken at layers 4, 8, 12, 16, 20, 23, 27 and 31 (31 is the authors' layer), from an fp16 forward pass on two T4 GPUs.
+
+\paragraph{Score.} The authors' \texttt{estimate\_mi\_hsic}: a normalised HSIC \citep{gretton2005hsic}, the empirical Hilbert-Schmidt norm of the normalised cross-covariance operator of \citet{fukumizu2007kernel}, with a Gaussian kernel ($\sigma = \nKernelSigma$, regulariser $\nKernelEps$) that treats the $d = \nHidden$ coordinates of each vector as $d$ scalar samples. The reference vector is the last-token hidden state of the reference text at the same layer. The estimator inverts a $d \times d$ matrix per token; we compute the same quantity exactly in float64 with a Taylor feature map of the Gaussian kernel and the Woodbury identity, which matches a direct float64 computation of the authors' formula to within $\nExactCheckBound$ on real 8B vectors. All 8B numbers use this exact score.
+
+\paragraph{References.} The true curve uses the problem's own gold solution. Each control replaces only the reference:
+(a) the gold solution of another problem (a fixed derangement);
+(b) a nonsense string;
+(c) a Gaussian vector matched to the gold vector's mean and standard deviation;
+(d) the problem statement with no solution;
+(e) five original English paragraphs with no numbers or mathematics (a river, a soup recipe, a short story, appliance instructions, a market scene), \nParaTokMin--\nParaTokMax{} tokens long against a median gold solution of \nGoldTokMedian.
+
+\paragraph{Metrics.} Per problem: Spearman correlation between the control and true curves; the number of shared tokens among the top 20 of each (the authors' peak rule; about \nChanceOverlap{} by chance); and the height ratio, the mean of the true curve's top 20 over the control's. We report medians over the \nNProblems{} problems.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Reference & Spearman ($>$0.5) & Peaks & Height \\
+\midrule
+(a) other gold & \nLThirtyOneWrongSp{} (\nLThirtyOneWrongSpN) & \nLThirtyOneWrongPk{} & \nLThirtyOneWrongHt \\
+(d) question & \nLThirtyOneQuestionSp{} (\nLThirtyOneQuestionSpN) & \nLThirtyOneQuestionPk{} & \nLThirtyOneQuestionHt \\
+(e) river & \nLThirtyOneRiverSp{} (\nLThirtyOneRiverSpN) & \nLThirtyOneRiverPk{} & \nLThirtyOneRiverHt \\
+(e) recipe & \nLThirtyOneRecipeSp{} (\nLThirtyOneRecipeSpN) & \nLThirtyOneRecipePk{} & \nLThirtyOneRecipeHt \\
+(e) story & \nLThirtyOneStorySp{} (\nLThirtyOneStorySpN) & \nLThirtyOneStoryPk{} & \nLThirtyOneStoryHt \\
+(e) instructions & \nLThirtyOneInstrSp{} (\nLThirtyOneInstrSpN) & \nLThirtyOneInstrPk{} & \nLThirtyOneInstrHt \\
+(e) market & \nLThirtyOneMarketSp{} (\nLThirtyOneMarketSpN) & \nLThirtyOneMarketPk{} & \nLThirtyOneMarketHt \\
+(b) nonsense & \nLThirtyOneNonsenseSp{} (\nLThirtyOneNonsenseSpN) & \nLThirtyOneNonsensePk{} & \nLThirtyOneNonsenseHt \\
+(c) Gaussian & \nLThirtyOneGaussSp{} (\nLThirtyOneGaussSpN) & \nLThirtyOneGaussPk{} & $\approx \nLThirtyOneGaussHtRound$ \\
+\bottomrule
+\end{tabular}
+\caption{Layer 31 (the authors' layer), \nNProblems{} problems, medians. ``$>$0.5'' counts problems with Spearman above 0.5; peaks are shared tokens among the top 20 of each curve; height is the true curve's peak height over the control's.}
+\label{tab:l31}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{(a) wrong gold} & \multicolumn{1}{c}{(d) question} & \multicolumn{2}{c}{(e) five paragraphs} & (c) Gaussian \\
+Layer & Spearman & peaks & peaks & Spearman & peaks & Spearman \\
+\midrule
+4 & \nLFourWrongSp{} & \nLFourWrongPk{} & \nLFourQuestionPk{} & \nLFourParaSpMin--\nLFourParaSpMax{} & \nLFourParaPkRange{} & $\nLFourGaussSp$ \\
+8 & \nLEightWrongSp{} & \nLEightWrongPk{} & \nLEightQuestionPk{} & \nLEightParaSpMin--\nLEightParaSpMax{} & \nLEightParaPkRange{} & $\nLEightGaussSp$ \\
+12 & \nLTwelveWrongSp{} & \nLTwelveWrongPk{} & \nLTwelveQuestionPk{} & \nLTwelveParaSpMin--\nLTwelveParaSpMax{} & \nLTwelveParaPkRange{} & $\nLTwelveGaussSp$ \\
+16 & \nLSixteenWrongSp{} & \nLSixteenWrongPk{} & \nLSixteenQuestionPk{} & \nLSixteenParaSpMin--\nLSixteenParaSpMax{} & \nLSixteenParaPkRange{} & $\nLSixteenGaussSp$ \\
+20 & \nLTwentyWrongSp{} & \nLTwentyWrongPk{} & \nLTwentyQuestionPk{} & \nLTwentyParaSpMin--\nLTwentyParaSpMax{} & \nLTwentyParaPkRange{} & $\nLTwentyGaussSp$ \\
+23 & \nLTwentyThreeWrongSp{} & \nLTwentyThreeWrongPk{} & \nLTwentyThreeQuestionPk{} & \nLTwentyThreeParaSpMin--\nLTwentyThreeParaSpMax{} & \nLTwentyThreeParaPkRange{} & $\nLTwentyThreeGaussSp$ \\
+27 & \nLTwentySevenWrongSp{} & \nLTwentySevenWrongPk{} & \nLTwentySevenQuestionPk{} & \nLTwentySevenParaSpMin--\nLTwentySevenParaSpMax{} & \nLTwentySevenParaPkRange{} & $\nLTwentySevenGaussSp$ \\
+31 & \nLThirtyOneWrongSp{} & \nLThirtyOneWrongPk{} & \nLThirtyOneQuestionPk{} & \nLThirtyOneParaSpMin--\nLThirtyOneParaSpMax{} & \nLThirtyOneParaPkRange{} & $\nLThirtyOneGaussSp$ \\
+\bottomrule
+\end{tabular}
+\caption{All \nNLayersWord{} layers, \nNProblems{} problems, medians; ranges are over the five paragraphs. Peaks are shared tokens among the top 20 of each curve (chance about \nChanceOverlap).}
+\label{tab:layers}
+\end{table*}
+
+\paragraph{A wrong answer gives the same peaks.} At layer 31 (Table~\ref{tab:l31}) another problem's gold solution reproduces the true curve (Spearman above 0.5) in all \nLThirtyOneWrongSpN{} problems (median \nLThirtyOneWrongSp), shares \nLThirtyOneWrongPk{} of the 20 peaks, and gives peaks of about the same height (ratio \nLThirtyOneWrongHt, interquartile range \nLThirtyOneWrongHtQOne--\nLThirtyOneWrongHtQThree). \nPeakTokenListShared{} of the 20 most frequent peak tokens are the same; in both lists the leading word tokens are \emph{So}, \emph{Let} and \emph{Hmm}, followed by others such as \emph{Okay}, \emph{The} and \emph{That}, mixed with whitespace, backslashes and digits. Table~\ref{tab:layers} shows the same at every layer: median Spearman \nWrongSpMin--\nWrongSpMax, above 0.5 in \nWrongSpNMin--\nWrongSpNMax{} of \nNProblems{} problems, \nWrongPkMin--\nWrongPkMax{} peaks shared, median height ratio \nWrongHtMin--\nWrongHtMax. Layer 23, the layer the authors' representation-recycling script uses (\texttt{run\_RR.sh}), behaves like the rest.
+
+\paragraph{The question alone reproduces most of it.} The problem statement with no solution follows the curve at every layer (median Spearman \nQSpMin--\nQSpMax) and shares \nQPkMin--\nQPkMax{} of the 20 peaks, fewer than a wrong problem's gold. The agreement is weakest at layers 4 and 8, where it shares \nLFourQuestionPk{} and \nLEightQuestionPk{} peaks against \nLFourWrongPk{} and \nLEightWrongPk{} for a wrong gold.
+
+\paragraph{Text with no mathematics shares the peak positions.} The five paragraphs share \nParaPkMin--\nParaPkMax{} of the 20 peak positions at every layer, \nParaTimesChanceMinWord{} to \nParaTimesChanceMaxWord{} times chance. Away from layer 31 they also reproduce the whole curve (Spearman \nParaSpOffMin--\nParaSpOffMax, and \nLTwentySevenParaSpMin--\nLTwentySevenParaSpMax{} at layer 27); at layer 31 the whole-curve agreement drops (\nLThirtyOneParaSpMin--\nLThirtyOneParaSpMax), but the positions are still shared.
+
+\paragraph{Peak height tracks the kind of text, not the answer.} At layers 4, 8, 16, 20 and 31 all five paragraphs give lower peaks than the true solution (height ratio \nParaHtLowMin--\nParaHtLowMax, against \nWrongHtMin--\nWrongHtMax{} for a wrong gold). At layer 27 two paragraphs (river, market) give peaks as high as the true solution (\nLTwentySevenRiverHt{} and \nLTwentySevenMarketHt), and at layers 12 and 23 \nCloseCountMinWord{} or \nCloseCountMaxWord{} come close (\nCloseHtMin--\nCloseHtMax). The question alone, which contains no solution, gives \emph{higher} median peaks than the true solution at layers 4--27 (median ratio \nQHtLowerMin--\nQHtLowerMax); per problem it is higher in \nQHtLowNEarlyMin--\nQHtLowNEarlyMax{} of \nNProblems{} problems at layers 4--23, but in only \nLTwentySevenQuestionHtLowN{} at layer 27, close to even. Only at layer 31 are its peaks lower (\nLThirtyOneQuestionHt). So height separates mathematical from non-mathematical text at most layers, but a reference without the answer can still give the highest peaks.
+
+\paragraph{The estimator alone does not explain it.} The Gaussian reference stays near zero agreement at every layer (Spearman $\nGaussSpMin$ to $\nGaussSpMax$, median \nGaussPkMin--\nGaussPkMax{} shared peaks), so the shared curve comes from structure shared by real hidden states. Its correlation with the hidden-state L2 norm changes sign across layers ($\nNormSpMin$ to $\nNormSpMax$), so it is not simply the norm.
+
+\paragraph{Smaller model.} On DeepSeek-R1-Distill-Qwen-1.5B at layer 27, wrong-problem gold gives Spearman \nSmallWrongSp, \nSmallWrongPk{} of 20 peaks and height ratio \nSmallWrongHt; the question alone \nSmallQuestionSp{} and \nSmallQuestionPk{} peaks; the paragraphs share \nSmallParaPkMeanMin--\nSmallParaPkMeanMax{} of the 20 peaks on average, fewer than at 8B but still about \nSmallTimesChanceMinWord{} to \nSmallTimesChanceMaxWord{} times chance.
+
+\paragraph{Why this might happen.} We offer a hypothesis consistent with the controls, not a tested explanation. Gold solutions of different problems have similar last-token states (median cosine \nCosGoldMin--\nCosGoldMax{} across the 8B layers, \nSmallCosGold{} at the 1.5B layer), so swapping one for another changes the reference little. The estimator pairs coordinate $k$ of $h_t$ with coordinate $k$ of the reference, and matched mean and standard deviation are not enough, since the matched Gaussian shares almost no peaks. Our hypothesis is that real hidden states share coordinate structure the Gaussian lacks (for example, the few large-magnitude dimensions common to transformer hidden states), and that given it the curve is shaped mainly by how $h_t$ itself changes along the trace. A gold vector with permuted coordinates would test this; we did not run it.
+
+\paragraph{\texorpdfstring{Float32 instability at $d = \nHidden$.}{Float32 instability.}} On the first token of the first 8B problem the authors' float32 code gives \nFThirtyTwoFirst{} where the exact value is \nExactFirst. Over full curves on \nNFThirtyTwoProblemsWord{} problems computed on one CPU, float32 has a median absolute error of \nFThirtyTwoMedAbsErr{} on a \nExactRangeMin--\nExactRangeMax{} range (pooled), produces negative values where the exact value is positive, and correlates \nFThirtyTwoSpMin--\nFThirtyTwoSpMax{} with the exact curve, while keeping \nFThirtyTwoPkMin--\nFThirtyTwoPkMax{} of the 20 peak positions; problems whose exact curve spans a smaller range fare worse. We have not checked more problems or other hardware. At the 1.5B model's $d = \nSmallHidden$, float32 agrees with exact (Spearman \nSmallFThirtyTwoSp). Our conclusions use exact scores.
+
+\paragraph{Checks.} Every number in the \nNLayersWord-layer sweep is recomputed by a second route with zero difference; the sweep reproduces the earlier layer-31 run to $\nSweepRunOneMaxDiff$; an independent regeneration of the traces gives the same tokens in \nFluentGenSame{} of \nNProblems{} problems and identical true curves; reference vectors from a separate run match the stored gold vectors at cosine \nRerunGoldCosMin.
+
+\section{Conclusion}
+The MI peaks reproduce on the authors' model, layer and estimator. They also appear, at largely the same positions, when the reference is a wrong problem's answer, the question alone, or a paragraph about a river (at layer 31 each shares a median of \nLThirtyOneWrongPk{} of the 20 peak positions). The per-token HSIC curve in this setup describes the reasoning trace's own hidden states; it does not show that thinking tokens carry information about the answer. A claim of that kind needs a reference-swap control like this one. Code, per-problem curves and the full results log: \coderepo.
+
+\section*{Limitations}
+One dataset (\nNProblems{} training problems), greedy decoding, one prompt format, and two DeepSeek-R1 distilled models (one Llama-based, one Qwen-based). Traces are capped at \nMaxNewTokens{} tokens as in the authors' code, so most stop before the final answer. The 8B forward pass is fp16 rather than float32, and we use transformers 5.3 rather than 4.46. The 1.5B runs read a copy of the data whose line endings had been converted to CRLF, which changes one or two tokens in some prompts; all 8B runs use the original file. The float32 finding rests on \nNFThirtyTwoProblemsWord{} problems on one CPU. We test the measurement behind the thinking-token claim, not the downstream methods built on it, which may work for other reasons.

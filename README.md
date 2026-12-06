@@ -19,3 +19,15 @@ Hidden states (`data/`, `kaggle/run1/out/`, about 1.1 GB) and the authors' code 
 
 ## Before submitting
 - `paper/tmlr/main_tmlr.tex` still links `https://anonymous.4open.science/r/PLACEHOLDER` (the `\coderepo` macro). Create the anonymous mirror of this repo and replace the placeholder, then rebuild the PDF.
+
+## NAACL SRW version
+`paper/acl/main_acl.tex` is the anonymous ACL short paper for the NAACL 2027 Student Research Workshop (non-archival track; deadline 11 January 2027 AoE). It uses its own condensed text, `paper/acl/body_short.tex`, with the same claims and the same `numbers.tex` macros as `body.tex`, and `paper/acl/refs.bib` (the references of `refs.tex` with DOIs). Style files: `acl.sty` and `acl_natbib.bst` from acl-org/acl-style-files at commit d5adc823, unmodified; `lineno.sty` is CTAN lineno v5.9, vendored because TinyTeX lacks it. Content (both tables included) ends on page 3; the Limitations section and references follow and do not count toward the 4-page limit.
+
+Build:
+
+    cd paper/acl && pdflatex main_acl && bibtex main_acl && pdflatex main_acl && pdflatex main_acl
+
+Left before submitting:
+- Replace `https://anonymous.4open.science/r/PLACEHOLDER` (the `\coderepo` macro in `main_acl.tex`) with the real anonymous mirror, then rebuild.
+- Upload proof of student status, due with the paper.
+- Submit on OpenReview, mark the paper non-archival (this cannot be changed after acceptance), and complete the forms the venue asks for there.
