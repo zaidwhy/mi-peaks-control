@@ -13,3 +13,9 @@ They do not. On the authors' DeepSeek-R1-Distill-Llama-8B, another problem's sol
 
 ## Not in the repo
 Hidden states (`data/`, `kaggle/run1/out/`, about 1.1 GB) and the authors' code checkout (`repo/`, ChnQ/MI-Peaks at bcee82c9). The scripts regenerate the states with greedy decoding; a rerun reproduced the stored gold vectors to cosine 1.000000.
+
+## Reproduce
+`PYTHON=<interpreter> bash scripts/run_all.sh` runs the 1.5B chain (default interpreter: `python` on PATH). Packages: numpy, scipy, pandas, torch, transformers (runs used transformers 5.3.0). `scripts/paper_numbers.py` needs only numpy and scipy.
+
+## Before submitting
+- `paper/tmlr/main_tmlr.tex` still links `https://anonymous.4open.science/r/PLACEHOLDER` (the `\coderepo` macro). Create the anonymous mirror of this repo and replace the placeholder, then rebuild the PDF.

@@ -63,7 +63,7 @@ def stats(own_list, ref_list):
     sp, ov, ht = map(np.asarray, (sp, ov, ht))
     return dict(sp=float(np.median(sp)), spn=int((sp > 0.5).sum()), pk=float(np.median(ov)), pkmean=float(ov.mean()),
                 ht=float(np.median(ht)), htq1=float(np.percentile(ht, 25)), htq3=float(np.percentile(ht, 75)),
-                htn=int((ht > 1).sum()))
+                htn=int((ht > 1).sum()), htl=int((ht < 1).sum()))
 
 # ---------- load 8B curves ----------
 R1 = [np.load(P("kaggle/run1/scores_exact", f"s{i:03d}.npz")) for i in range(N)]
@@ -134,6 +134,11 @@ put("QHigherLayersWord", word(len(qhigher))); put("NLayersWord", word(len(LAYERS
 early = [4, 8, 12, 16, 20, 23]
 put("QHtEarlyMin", fx(min(q[L]["ht"] for L in early), 2)); put("QHtEarlyMax", fx(max(q[L]["ht"] for L in early), 2))
 put("QHtLowerMin", fx(min(q[L]["ht"] for L in qhigher), 2)); put("QHtLowerMax", fx(max(q[L]["ht"] for L in qhigher), 2))
+# Per problem: in how many problems the question's peaks are higher (height ratio below 1). Text: strong at 4-23,
+# near even at 27 (a median statement there, not a per-problem one).
+put("QHtLowNEarlyMin", min(q[L]["htl"] for L in early)); put("QHtLowNEarlyMax", max(q[L]["htl"] for L in early))
+put("LTwentySevenQuestionHtLowN", q[27]["htl"])
+assert min(q[L]["htl"] for L in early) > 0.75 * N and q[27]["htl"] < 0.6 * N
 
 # ---------- (e) paragraphs ----------
 para = {L: [S[L][p] for p in PARAS] for L in LAYERS}
@@ -234,6 +239,9 @@ put("FThirtyTwoFirst", fx(D[0, 2], 3)); put("ExactFirst", fx(D[0, 3], 3))
 put("FThirtyTwoMedAbsErr", fx(np.median(np.abs(D[:, 2] - D[:, 3])), 3))
 put("ExactRangeMin", ftrim(D[:, 3].min(), 2)); put("ExactRangeMax", fx(D[:, 3].max(), 2))
 assert ((D[:, 2] < 0) & (D[:, 3] > 0)).any()
+# Conclusion: "at layer 31 each [wrong gold, question, river] shares a median of LThirtyOneWrongPk".
+assert S[31]["Wrong"]["pk"] == S[31]["Question"]["pk"] == S[31]["River"]["pk"]
+put("NFThirtyTwoProblemsWord", word(len(np.unique(D[:, 0]))))
 fsp, fpk = [], []
 for p in np.unique(D[:, 0]):
     d = D[D[:, 0] == p]; d = d[np.argsort(d[:, 1])]
