@@ -1,0 +1,4 @@
+layer 31, 100 problems, shared outlier coordinates [641, 2352, 3773, 4080], medians | reference | Spearman with true curve (above 0.5) | peaks shared of 20 | height ratio (above 1)
+a100 | 0.937 (100) | 12 | 1.10 (59)
+no_outliers | 0.671 (82) | 15 | 2.05 (100)
+outliers_only | 0.849 (99) | 4 | 0.77 (25)

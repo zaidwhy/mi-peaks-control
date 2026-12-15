@@ -249,6 +249,23 @@ for p in np.unique(D[:, 0]):
 put("FThirtyTwoSpMin", fx(min(fsp), 2)); put("FThirtyTwoSpMax", fx(max(fsp), 2))
 put("FThirtyTwoPkMin", min(fpk)); put("FThirtyTwoPkMax", max(fpk))
 
+# ---------- coordinate controls, layer 31 (score_perm.py, score_outliers.py; added 2026-12-15) ----------
+own31 = [R1[i]["own"] for i in range(N)]
+PERM = [np.load(P("kaggle/perm_run/scores_exact", f"s{i:03d}.npz")) for i in range(N)]
+OUTL = [np.load(P("kaggle/outlier_run/scores_exact", f"s{i:03d}.npz")) for i in range(N)]
+for name, refs in (("Perm", [z["perm_gold"] for z in PERM]),
+                   ("NoOut", [z["no_outliers"] for z in OUTL]),
+                   ("OnlyOut", [z["outliers_only"] for z in OUTL])):
+    s = stats(own31, refs)
+    put(f"{name}Sp", fx(s["sp"], 2)); put(f"{name}SpN", s["spn"]); put(f"{name}Pk", fhalf(s["pk"]))
+    put(f"{name}Ht", fx(s["ht"], 0 if name == "Perm" else 2)); put(f"{name}HtN", s["htn"])
+golds31 = np.stack([np.load(P("kaggle/run1/out", f"p{i:03d}.npz"))["gold"] for i in range(N)])
+top10 = collections.Counter(np.argsort(-np.abs(golds31), axis=1)[:, :10].ravel().tolist())
+shared_out = sorted(d for d, c in top10.items() if c >= 0.95 * N)
+put("NSharedOut", len(shared_out)); put("NSharedOutWord", word(len(shared_out)))
+put("SharedOutDims", ", ".join(str(d) for d in shared_out))
+put("OutlierRatio", fx(float(np.median(np.abs(golds31).max(1) / np.median(np.abs(golds31), 1))), 0))
+
 # ---------- write ----------
 HAND = """% Numbers left hand-written in main.tex (not regenerable from saved files, or design choices):
 %   design: top-20 peak rule, the 0.5 Spearman threshold, layers 4/8/12/16/20/23/27/31, five paragraphs,

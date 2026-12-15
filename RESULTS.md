@@ -141,6 +141,19 @@ Same five paragraphs and the question text, through DeepSeek-R1-Distill-Qwen-1.5
 - Fluent text keeps fewer peaks on the smaller model (6-9.5 of 20 against 11-12 on 8B), still about 8-12 times chance (about 0.8), with peaks 1.3-2.4 times lower.
 - So on both models the peak positions are largely shared by any fluent text, and shared by any math text about as much as by another problem's solution (12 of 20); height mostly separates math from non-math text, but not the answer.
 
+## Coordinate controls (8B, layer 31; exploratory, added 2026-12-15)
+
+Chosen after the results above, to test the hypothesis in the old "Why this might happen" paragraph. Scripts `scripts/score_perm.py` and `scripts/score_outliers.py`; per-problem curves in `kaggle/perm_run/scores_exact/` and `kaggle/outlier_run/scores_exact/`; summaries in the matching `.txt` files. Metrics as in score_refs.py (medians over 100 problems).
+
+| reference | Spearman with true curve (above 0.5) | peaks shared of 20 | height ratio (above 1) |
+|---|---|---|---|
+| wrong problem's gold (a100) | 0.937 (100) | 12 | 1.10 (59) |
+| true gold, coordinates shuffled (one fixed permutation, seed 20261215) | 0.105 (5) | 1 | 200.80 (100) |
+| true gold without the 4 shared outlier coordinates | 0.671 (82) | 15 | 2.05 (100) |
+| only the 4 shared outlier coordinates | 0.849 (99) | 4 | 0.77 (25) |
+
+Shared outlier coordinates (in the top 10 by |value| for at least 95 of the 100 gold vectors): 641, 2352, 3773, 4080; the largest |value| is a median 26 times the median |value|. Reading: the curve needs the reference's coordinates aligned with h_t (shuffling removes it); a few large dimensions common to every real hidden state carry its shape, and the remaining coordinates carry the peak positions. Neither needs the correct answer.
+
 ## Reading
 The result holds on the authors' own 8B model at every one of 8 layers, scored exactly. At their layer 31: another problem's solution reproduces the curve (Spearman 0.94), the peaks, and the thinking-token list. Within this setup, the MI peaks are not specific to the problem's correct answer: swapping in a wrong problem's solution reproduces 12 of the 20 peaks at a similar height (ratio 1.10, IQR 0.77-1.27). The "thinking tokens are information peaks" pattern is reproduced, but the control shows it does not need answer information to appear. The question alone gives the same curve, and a fluent paragraph with no math picks most of the same peak positions at every layer (8-16 of 20, chance about 0.8). Mathematical text gives higher peaks than non-mathematical text at most layers, and a wrong problem's answer gives them just as high as the right one; the question alone, with no solution, gives higher peaks than the true solution at layers 4-27. What the curve reflects is mostly the trace's own hidden states, not information about the answer.
 
