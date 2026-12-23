@@ -18,17 +18,9 @@ Hidden states (`data/`, `kaggle/run1/out/`, about 1.1 GB) and the authors' code 
 ## Reproduce
 `PYTHON=<interpreter> bash scripts/run_all.sh` runs the 1.5B chain (default interpreter: `python` on PATH). Packages: numpy, scipy, pandas, torch, transformers (runs used transformers 5.3.0). `scripts/paper_numbers.py` needs only numpy and scipy.
 
-## Before submitting
-- Anonymous mirror (2026-12-15): https://anonymous.4open.science/r/mi-peaks-control-E8BF/ (commit 3c30ab2; names redacted; PDF serving off so the named `paper/main.pdf` is not reachable). Both anonymous builds link it. Older note: create the anonymous mirror of this repo and replace the placeholder, then rebuild the PDF.
-
 ## NAACL SRW version
 `paper/acl/main_acl.tex` is the anonymous ACL short paper for the NAACL 2027 Student Research Workshop (non-archival track; deadline 11 January 2027 AoE). It uses its own condensed text, `paper/acl/body_short.tex`, with the same claims and the same `numbers.tex` macros as `body.tex`, and `paper/acl/refs.bib` (the references of `refs.tex` with DOIs). Style files: `acl.sty` and `acl_natbib.bst` from acl-org/acl-style-files at commit d5adc823, unmodified; `lineno.sty` is CTAN lineno v5.9, vendored because TinyTeX lacks it. Content (both tables included) ends on page 3; the Limitations section and references follow and do not count toward the 4-page limit.
 
 Build:
 
     cd paper/acl && pdflatex main_acl && bibtex main_acl && pdflatex main_acl && pdflatex main_acl
-
-Left before submitting:
-- Done 2026-12-15: `\coderepo` in `main_acl.tex` points at the anonymous mirror.
-- Upload proof of student status, due with the paper.
-- Submit on OpenReview, mark the paper non-archival (this cannot be changed after acceptance), and complete the forms the venue asks for there.
