@@ -1,0 +1,32 @@
+% Anonymity: no creation or modification dates (they carry the local timezone) and no trailer id.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+% ICLR 2027 workshop version (CogInterp), anonymous, non-archival. The text is ../acl/body_short.tex and every number is
+% ../numbers.tex, so a correction made there reaches this build. Style files: ICLR/Master-Template, iclr2027.zip, unmodified.
+% Build: cd paper/iclr_ws && pdflatex main_iclr_ws && bibtex main_iclr_ws && pdflatex main_iclr_ws && pdflatex main_iclr_ws
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{url}
+\input{../numbers}
+
+\title{The Information Peaks Do Not Need \\ the Answer: A Reference-Swap Control \\ for MI Peaks in Reasoning Models}
+\author{Anonymous authors}
+\newcommand{\coderepo}{\url{https://anonymous.4open.science/r/mi-peaks-control-E8BF/}}
+
+\begin{document}
+\maketitle
+\input{../acl/body_short}
+
+\subsection*{AI use statement}
+
+We used a generative AI assistant (Claude) to help propose the control, write and run the scoring and analysis code, search for related work, and draft this paper. Every number in the text is generated from the stored per-problem curves by a script, and the numeric claims were recomputed from the raw data by separate code. The author takes responsibility for the final content, including text and code produced with the aid of generative AI.
+
+\bibliography{../acl/refs}
+\bibliographystyle{iclr2027_conference}
+\end{document}

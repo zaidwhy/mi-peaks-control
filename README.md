@@ -24,3 +24,6 @@ Hidden states (`data/`, `kaggle/run1/out/`, about 1.1 GB) and the authors' code 
 Build:
 
     cd paper/acl && pdflatex main_acl && bibtex main_acl && pdflatex main_acl && pdflatex main_acl
+
+## ICLR 2027 workshop version
+`paper/iclr_ws/main_iclr_ws.tex` wraps the same `paper/acl/body_short.tex` in the ICLR 2027 style for the CogInterp workshop (2 to 4 pages, double blind, non-archival, dual submission allowed, open 28 December 2026 to 1 February 2027 AoE). The call asks authors to declare AI use, discourages text generated heavily by AI, and says such papers may be rejected, so the prose needs an author rewrite before it is sent.
