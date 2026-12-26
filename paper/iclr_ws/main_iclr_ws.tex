@@ -10,6 +10,11 @@
 \renewcommand{\ttdefault}{lmtt}
 \usepackage[utf8]{inputenc}
 \usepackage{booktabs}
+% ICLR wants table captions above the table; the shared text puts them below, as ACL does.
+\usepackage{float}
+\floatstyle{plaintop}
+\restylefloat{table}
+\setlength{\belowcaptionskip}{6pt}
 \usepackage{amsmath}
 \usepackage{hyperref}
 \usepackage{url}
